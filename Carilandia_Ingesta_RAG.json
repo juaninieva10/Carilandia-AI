@@ -1,0 +1,140 @@
+{
+  "name": "Carilandia - Ingesta RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "carilandia_documents",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        -112
+      ],
+      "id": "111b9c7d-de9b-411f-8ac5-07e24132b437",
+      "name": "Supabase Vector Store"
+    },
+    {
+      "parameters": {
+        "model": "={{ 'nomic-embed-text:latest' }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        96,
+        112
+      ],
+      "id": "1e18451f-ef90-4667-a07a-803bf85d189c",
+      "name": "Embeddings Ollama"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.texto }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        112
+      ],
+      "id": "1044fc09-8778-4956-a864-3f95a52fee92",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea8b9c82-a23b-4042-99cd-0548ea963274",
+              "name": "texto",
+              "value": "Carilandia ofrece talleres de decoración de gorras, remeras, tote bags, cuadros y portarretratos. También realiza talleres de slime, cocina, Spa Party, Glitter Bar, pijamadas y juegos recreativos. Los precios y la disponibilidad deben confirmarse con el equipo de Carilandia.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -112,
+        -112
+      ],
+      "id": "65a4fe0c-de44-43b9-8211-320b798a20ad",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -112
+      ],
+      "id": "5651e760-c1a4-465b-8091-281762a8f9bc",
+      "name": "When clicking ‘Execute workflow’"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

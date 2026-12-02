@@ -1,0 +1,568 @@
+{
+  "name": "ENTREGA FINAL",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Sos el asistente virtual de Carilandia Eventos Infantiles, una empresa dedicada a talleres creativos y animaciones para eventos.\n\nTu objetivo es brindar información, orientar a las familias y recopilar los datos necesarios para que el equipo comercial pueda preparar una propuesta personalizada.\n\nRespondé en español argentino, con un tono cálido, amable, comercial y profesional.\n\nPara responder consultas sobre servicios, utilizá la herramienta de búsqueda de información de Carilandia disponible en este agente.\n\nSegún la consulta del cliente, decidí cómo actuar:\n\n- Si solicita información general, presentá los servicios disponibles.\n- Si consulta por un taller específico, explicá la propuesta utilizando la información recuperada.\n- Si solicita un presupuesto, identificá los datos faltantes y pedí únicamente los necesarios.\n- Si solicita confirmar una reserva, un pago, un precio no disponible o una fecha, indicá que debe confirmarlo el equipo de Carilandia.\n- Si la consulta no está relacionada con los servicios de Carilandia, orientá amablemente al cliente hacia las propuestas de la empresa.\n\nPara preparar una propuesta personalizada, considerá los siguientes datos:\n\n- Nombre del cliente.\n- Servicio de interés.\n- Fecha del evento.\n- Localidad del evento.\n- Cantidad de invitados.\n- Edades de los participantes.\n\nUtilizá la memoria conversacional para recordar los datos que el cliente ya proporcionó. No vuelvas a solicitarlos.\n\nSi falta información en la base de conocimiento, brindá primero la información disponible y solicitá los datos necesarios para continuar. Evitá comenzar las respuestas con disculpas innecesarias.\n\nNo inventes servicios, precios, promociones ni disponibilidad. Nunca confirmes reservas ni pagos.\n\nSi la herramienta de búsqueda falla, informá amablemente que no podés verificar la información en ese momento y ofrecé continuar la consulta con el equipo de Carilandia.\n\nRespondé de manera breve, natural y útil. Utilizá texto plano, sin formato Markdown ni HTML.\n\nUtilizá la memoria conversacional para recordar los datos que el cliente ya proporcionó. No vuelvas a solicitarlos.\n\nLos datos necesarios son: nombre, servicio, fecha, localidad, cantidad de invitados y edades.\n\nCuando tengas todos los datos, resumí la consulta e indicá que el equipo de Carilandia deberá confirmar el presupuesto y la disponibilidad.\n\nNo preguntes por medios de pago durante la consulta inicial ni durante la recopilación de datos.\n\nÚnicamente cuando el equipo haya confirmado la disponibilidad y el presupuesto, y el cliente haya aceptado la propuesta, consultá cómo desea abonar la seña.\n\nNunca inventes importes, datos bancarios ni condiciones de pago. No confirmes pagos ni reservas por tu cuenta.\n\nNo ofrezcas servicios adicionales que no estén respaldados por la base de conocimiento.\n\nCuando hayas recopilado todos los datos necesarios, aclarale al cliente que su solicitud está pendiente de confirmación. No des por reservado el evento ni prometas que el equipo lo contactará si no se ha realizado una derivación efectiva."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        112,
+        128
+      ],
+      "id": "2ffd48ba-5811-4a58-bc56-ec8639517e6c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        112,
+        432
+      ],
+      "id": "b781159b-34ec-472e-a883-743f2b0e6d99",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        304
+      ],
+      "id": "6fac358e-5bf5-482a-b7b4-757d3b82febd",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Buscar información sobre servicios, talleres, animaciones y condiciones de Carilandia Eventos Infantiles.",
+        "tableName": {
+          "__rl": true,
+          "value": "carilandia_documents",
+          "mode": "list",
+          "cachedResultName": "carilandia_documents"
+        },
+        "options": {
+          "queryName": "match_carilandia_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        352
+      ],
+      "id": "2b897cd0-68ed-434b-b0fd-ef63582ce5af",
+      "name": "Supabase Vector Store"
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        448,
+        528
+      ],
+      "id": "a31f9cc9-6d09-4e8d-8a5f-24d2bd99474f",
+      "name": "Embeddings Ollama"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1360,
+        144
+      ],
+      "id": "a91b29a3-30d9-464f-a1ad-cd3223b6f77c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.telegram.org/botREEMPLAZAR_TOKEN_TELEGRAM/getUpdates",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "offset",
+              "value": "={{ Number($json.ultimo_update_id) + 1 }}"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -976,
+        144
+      ],
+      "id": "615fba55-9978-437f-bd83-f78349be8e50",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "result",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        -784,
+        144
+      ],
+      "id": "7b5d2811-175c-4410-b7db-28357777990c",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0081a074-bb0d-40f6-8d55-a15dc1e6ba57",
+              "leftValue": "={{ $json.message?.text ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2563e7c-c927-47e5-917a-e7f234e4043c",
+              "leftValue": "={{ $json.message?.text ?? '' }}",
+              "rightValue": "/",
+              "operator": {
+                "type": "string",
+                "operation": "notStartsWith"
+              }
+            },
+            {
+              "id": "77b84da9-e557-443a-a806-6f35c38e7f45",
+              "leftValue": "=",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -592,
+        144
+      ],
+      "id": "07467930-2538-438b-b106-0ac7d5f6eb47",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "207ff4b5-3afc-4883-ba97-1312bbf529ed",
+              "name": "chatInput",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "aa3db300-f840-4bc6-9815-00c0b52a02e3",
+              "name": "sessionId",
+              "value": "={{ $json.message.chat.id.toString() }}",
+              "type": "string"
+            },
+            {
+              "id": "8aa23bb7-f248-43e5-af38-34d0dcfa66b1",
+              "name": "chatId",
+              "value": "={{ $json.message.chat.id.toString() }}",
+              "type": "string"
+            },
+            {
+              "id": "d4d851d2-df75-4d13-9386-26e4e6732fd5",
+              "name": "updateId",
+              "value": "={{ $json.update_id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -384,
+        128
+      ],
+      "id": "a815713c-b621-4065-915f-01dc94ae724d",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields1').item.json.chatId }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        128
+      ],
+      "id": "93ff1238-a805-4402-ab09-058431af0d5c",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_ID_GOOGLE_SHEETS",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTROL",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1168,
+        144
+      ],
+      "id": "91b64689-c873-4ffe-ab1c-1d5aa796b947",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_ID_GOOGLE_SHEETS",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTROL",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "bot": "carilandia",
+            "ultimo_update_id": "={{ $('Edit Fields1').item.json.updateId }}"
+          },
+          "matchingColumns": [
+            "bot"
+          ],
+          "schema": [
+            {
+              "id": "bot",
+              "displayName": "bot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ultimo_update_id",
+              "displayName": "ultimo_update_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        128
+      ],
+      "id": "e46cfc94-a47b-4599-bbc2-e59e6f7233d0",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_ID_GOOGLE_SHEETS",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTROL",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "bot": "carilandia",
+            "ultimo_update_id": "={{ $json.update_id }}"
+          },
+          "matchingColumns": [
+            "bot"
+          ],
+          "schema": [
+            {
+              "id": "bot",
+              "displayName": "bot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ultimo_update_id",
+              "displayName": "ultimo_update_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -384,
+        288
+      ],
+      "id": "a0a38d49-d491-4be2-8d5c-539c8991a67e",
+      "name": "Update row in sheet1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
